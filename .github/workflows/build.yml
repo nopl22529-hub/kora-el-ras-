@@ -1,0 +1,37 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Restore binary assets
+        run: |
+          base64 -d tool/assets.tar.gz.b64 > /tmp/assets.tar.gz
+          tar -xzf /tmp/assets.tar.gz
+          chmod +x android/gradlew || true
+          ls assets/characters/mina/idle.png android/gradle/wrapper/gradle-wrapper.jar
+      - name: Get dependencies
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze --no-fatal-warnings --no-fatal-infos || true
+      - name: Build release APK
+        run: flutter build apk --release
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kora-el-ras-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
