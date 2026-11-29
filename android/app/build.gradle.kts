@@ -31,6 +31,13 @@ android {
         versionName = flutter.versionName
     }
 
+    lint {
+        // Android Lint crashes in CI (LintDriver detector error) with the
+        // current plugin set; don't let lint block release builds.
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
