@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "com.mena.koraelras"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android 14.x is compiled against SDK 37, so the app
+    // must compile against 37 too (flutter.compileSdkVersion is 36).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
